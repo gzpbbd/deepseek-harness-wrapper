@@ -1,0 +1,26 @@
+[Unit]
+Description=deepseek-harness-wrapper (auth gateway in front of dsh web)
+Documentation=https://github.com/deepseek-ai/deepseek-harness-wrapper
+After=network.target
+
+[Service]
+Type=simple
+# Create a dedicated system user first, e.g.:
+#   useradd --system --home /opt/deepseek-harness-wrapper wrapper
+User=wrapper
+Group=wrapper
+WorkingDirectory=/opt/deepseek-harness-wrapper
+Environment=WRAPPER_PORT=8080
+Environment=WRAPPER_BIND_HOST=0.0.0.0
+Environment=WRAPPER_TARGET=http://127.0.0.1:3080
+Environment=WRAPPER_DATA_DIR=/var/lib/dsh-wrapper
+ExecStart=/usr/bin/node /opt/deepseek-harness-wrapper/server/dist/main.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadOnlyPaths=/opt/deepseek-harness-wrapper/server
+
+[Install]
+WantedBy=multi-user.target
