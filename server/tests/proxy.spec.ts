@@ -1,28 +1,44 @@
 /** Wrapper forwarding behavior against a fake dsh upstream. */
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { mkdtempSync, rmSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { UserStore } from '../src/auth/users.js'
 import { loadConfig } from '../src/config.js'
-import { createWrapperServer } from '../src/main.js'
+import { createWrapperServer, type SessionStoreLike } from '../src/main.js'
 import { createFakeDsh } from './fake-dsh.js'
+
+/** Auth stub that admits every request; forwarding tests exercise the gate elsewhere. */
+const allowAllSessions: SessionStoreLike = {
+  create: () => 'stub-token',
+  verify: () => 'tester',
+  revoke: () => {},
+}
 
 describe('wrapper HTTP forwarding', () => {
   let fakeDsh: ReturnType<typeof createFakeDsh>
   let wrapper: ReturnType<typeof createWrapperServer>
   let dshPort = 0
   let wrapperPort = 0
+  let dir: string
 
   beforeAll(async () => {
     fakeDsh = createFakeDsh()
     await new Promise<void>((resolve) => fakeDsh.listen(0, '127.0.0.1', resolve))
     dshPort = (fakeDsh.address() as AddressInfo).port
+    dir = mkdtempSync(join(tmpdir(), 'wrapper-proxy-'))
 
     const config = loadConfig({
       WRAPPER_PORT: '0',
       WRAPPER_BIND_HOST: '127.0.0.1',
       WRAPPER_TARGET: `http://127.0.0.1:${dshPort}`,
     })
-    wrapper = createWrapperServer(config)
+    wrapper = createWrapperServer(config, {
+      sessions: allowAllSessions,
+      users: new UserStore(join(dir, 'users.json')),
+    })
     await new Promise<void>((resolve) => wrapper.listen(0, '127.0.0.1', resolve))
     wrapperPort = (wrapper.address() as AddressInfo).port
   })
@@ -31,6 +47,7 @@ describe('wrapper HTTP forwarding', () => {
     wrapper.closeAllConnections()
     await new Promise<void>((resolve) => wrapper.close(() => resolve()))
     await new Promise<void>((resolve) => fakeDsh.close(() => resolve()))
+    rmSync(dir, { recursive: true, force: true })
   })
 
   it('forwards the index page untouched', async () => {
@@ -71,7 +88,10 @@ describe('wrapper HTTP forwarding', () => {
       WRAPPER_BIND_HOST: '127.0.0.1',
       WRAPPER_TARGET: 'http://127.0.0.1:1',
     })
-    const lonely = createWrapperServer(config)
+    const lonely = createWrapperServer(config, {
+      sessions: allowAllSessions,
+      users: new UserStore(join(dir, 'lonely-users.json')),
+    })
     await new Promise<void>((resolve) => lonely.listen(0, '127.0.0.1', resolve))
     const port = (lonely.address() as AddressInfo).port
     const res = await fetch(`http://127.0.0.1:${port}/`)
@@ -85,18 +105,23 @@ describe('wrapper WebSocket pass-through', () => {
   let fakeDsh: ReturnType<typeof createFakeDsh>
   let wrapper: ReturnType<typeof createWrapperServer>
   let wrapperPort = 0
+  let dir: string
 
   beforeAll(async () => {
     fakeDsh = createFakeDsh()
     await new Promise<void>((resolve) => fakeDsh.listen(0, '127.0.0.1', resolve))
     const dshPort = (fakeDsh.address() as AddressInfo).port
+    dir = mkdtempSync(join(tmpdir(), 'wrapper-proxy-ws-'))
 
     const config = loadConfig({
       WRAPPER_PORT: '0',
       WRAPPER_BIND_HOST: '127.0.0.1',
       WRAPPER_TARGET: `http://127.0.0.1:${dshPort}`,
     })
-    wrapper = createWrapperServer(config)
+    wrapper = createWrapperServer(config, {
+      sessions: allowAllSessions,
+      users: new UserStore(join(dir, 'users.json')),
+    })
     await new Promise<void>((resolve) => wrapper.listen(0, '127.0.0.1', resolve))
     wrapperPort = (wrapper.address() as AddressInfo).port
   })
@@ -105,6 +130,7 @@ describe('wrapper WebSocket pass-through', () => {
     wrapper.closeAllConnections()
     await new Promise<void>((resolve) => wrapper.close(() => resolve()))
     await new Promise<void>((resolve) => fakeDsh.close(() => resolve()))
+    rmSync(dir, { recursive: true, force: true })
   })
 
   it('tunnels a WebSocket handshake and a frame from the upstream', async () => {
