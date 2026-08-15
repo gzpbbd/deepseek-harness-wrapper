@@ -1,0 +1,10 @@
+{
+  "name": "@deepseek-harness-wrapper/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Login page (Vue 3 + Vite); build output is served by the wrapper",
+  "scripts": {
+    "build": "vite build"
+  }
+}

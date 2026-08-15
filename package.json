@@ -1,0 +1,18 @@
+{
+  "name": "deepseek-harness-wrapper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Authentication and mobile-adaptation gateway in front of DeepSeek Harness's web UI",
+  "license": "MIT",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "scripts": {
+    "build": "pnpm -r --filter \"./server\" build && pnpm -r --filter \"./web\" build",
+    "start": "pnpm --filter \"./server\" start",
+    "test": "pnpm -r --filter \"./server\" test",
+    "user": "pnpm --filter \"./server\" user"
+  }
+}
