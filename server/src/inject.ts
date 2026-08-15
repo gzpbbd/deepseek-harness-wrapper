@@ -45,10 +45,13 @@ function readInjectedAsset(name: string): string {
 }
 
 /**
- * Build the full injection block: polyfill, mobile style, mobile runtime.
+ * Build the injection block: API polyfills always; the mobile style and
+ * runtime only when enabled.
+ * @param includeMobile - whether to include the mobile adaptation assets.
  * @returns the HTML fragment to place at the start of <head>.
  */
-export function buildInjection(): string {
+export function buildInjection(includeMobile: boolean): string {
+  if (!includeMobile) return API_POLYFILLS
   const css = readInjectedAsset('mobile.css')
   const js = readInjectedAsset('mobile.js')
   return `${API_POLYFILLS}\n<style>\n${css}\n</style>\n<script>\n${js}\n<\/script>`
@@ -57,10 +60,11 @@ export function buildInjection(): string {
 /**
  * Inject the wrapper additions into a dsh index.html document.
  * @param html - the original document.
+ * @param includeMobile - whether to include the mobile adaptation assets.
  * @returns the document with the injection at the start of <head>.
  */
-export function injectIntoIndexHtml(html: string): string {
-  const injection = buildInjection()
+export function injectIntoIndexHtml(html: string, includeMobile = true): string {
+  const injection = buildInjection(includeMobile)
   if (html.includes('<head>')) return html.replace('<head>', `<head>${injection}`)
   return html.replace(/<html[^>]*>/i, (match) => `${match}${injection}`)
 }

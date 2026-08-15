@@ -12,6 +12,8 @@ export interface WrapperConfig {
   dataDir: string
   /** Session lifetime in milliseconds. */
   sessionTtlMs: number
+  /** Whether to inject the mobile CSS/JS into dsh pages (polyfills always inject). */
+  injectMobile: boolean
   /** Bootstrap user name auto-created at startup when absent. */
   bootstrapUser?: string
   /** Bootstrap password; hashed with scrypt before persistence. */
@@ -65,6 +67,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): WrapperConfig 
     target,
     dataDir: env.WRAPPER_DATA_DIR ?? 'data',
     sessionTtlMs,
+    injectMobile: env.WRAPPER_INJECT_MOBILE !== '0',
     ...(bootstrapUser !== undefined && bootstrapPassword !== undefined
       ? { bootstrapUser, bootstrapPassword }
       : {}),

@@ -21,10 +21,18 @@ describe('injectIntoIndexHtml', () => {
   })
 
   it('builds an injection that only installs polyfills when the API is missing', () => {
-    const injection = buildInjection()
+    const injection = buildInjection(true)
     expect(injection).toContain('typeof crypto.randomUUID !== \'function\'')
     expect(injection).toContain('getRandomValues')
     expect(injection).toContain('typeof AbortSignal.timeout !== \'function\'')
     expect(injection).toContain('DOMException(\'TimeoutError\'')
+  })
+
+  it('omits mobile assets but keeps polyfills when disabled', () => {
+    const injection = buildInjection(false)
+    expect(injection).toContain('crypto.randomUUID')
+    expect(injection).not.toContain('dsh-wrapper-mobile')
+    const html = '<!doctype html><html><head><title>dsh</title></head><body></body></html>'
+    expect(injectIntoIndexHtml(html, false)).not.toContain('dsh-wrapper-mobile')
   })
 })
