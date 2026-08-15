@@ -2,7 +2,12 @@
    Only applies on narrow viewports (html.dsh-wrapper-mobile, added by
    mobile.js). Selectors use stable anchors only: the AppFrame data-*
    attributes (`data-sidebar-collapsed`, `data-details-collapsed`) — never
-   hashed build class names. Re-verify against a dsh upgrade. */
+   hashed build class names. Re-verify against a dsh upgrade.
+
+   Design: the collapsed icon rail STAYS visible on phones (its buttons are
+   the entry points — new session, workspace, settings). Opening the sidebar
+   lays it out full-screen as a drawer (dsh-mob-drawer, toggled by mobile.js
+   from the frame state); the details pane also goes full-screen when opened. */
 
 @media (max-width: 768px) {
   /* Prevent iOS auto-zoom when focusing inputs. */
@@ -18,13 +23,7 @@
     padding-right: env(safe-area-inset-right);
   }
 
-  /* Collapsed sidebar: hide the 56px rail so the conversation takes the
-     full width; the hamburger (mobile.js) is the drawer entry point. */
-  html.dsh-wrapper-mobile div[data-sidebar-collapsed] {
-    grid-template-columns: 0px minmax(0, 1fr) 0px !important;
-  }
-
-  /* Drawer open: the sidebar column fills the viewport. */
+  /* Sidebar open: it fills the viewport as a drawer. */
   html.dsh-wrapper-mobile.dsh-mob-drawer div:not([data-sidebar-collapsed])[data-details-collapsed] {
     grid-template-columns: minmax(0, 1fr) 0px 0px !important;
   }
@@ -40,24 +39,5 @@
   html.dsh-wrapper-mobile [data-details-collapsed] button {
     min-width: 44px;
     min-height: 44px;
-  }
-
-  /* Hamburger entry (injected by mobile.js). */
-  html.dsh-wrapper-mobile .dsh-mob-hamburger {
-    position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 8px);
-    left: calc(env(safe-area-inset-left, 0px) + 8px);
-    z-index: 1000;
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    border-radius: 10px;
-    border: 1px solid #2a2f3a;
-    background: rgba(23, 26, 33, 0.92);
-    color: #e6e8eb;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   }
 }
