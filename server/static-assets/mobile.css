@@ -1,0 +1,19 @@
+/* deepseek-harness-wrapper mobile adaptation (injected into dsh index.html).
+   Only applies on narrow viewports; desktop stays untouched. The html
+   class `dsh-wrapper-mobile` is added by mobile.js. Selectors use stable
+   anchors only (tags, data-* attributes) — never hashed build class names. */
+
+@media (max-width: 768px) {
+  /* Prevent iOS auto-zoom when focusing inputs. */
+  html.dsh-wrapper-mobile input,
+  html.dsh-wrapper-mobile textarea,
+  html.dsh-wrapper-mobile select {
+    font-size: 16px !important;
+  }
+
+  /* Respect the notch / home-indicator insets. */
+  html.dsh-wrapper-mobile {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}

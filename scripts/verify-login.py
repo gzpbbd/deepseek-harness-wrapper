@@ -5,10 +5,11 @@ bootstrap user e2e-user / e2e-pass-123 configured. Exercises the mobile
 viewport: login page renders, credentials log in, navigation lands on the
 fake dsh home.
 """
+import os
 import sys
 from playwright.sync_api import sync_playwright
 
-WRAPPER = "http://127.0.0.1:8092"
+WRAPPER = os.environ.get("WRAPPER_URL", "http://127.0.0.1:8092")
 
 
 def main() -> int:
