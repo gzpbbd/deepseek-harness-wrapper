@@ -78,7 +78,7 @@ function routeRequest(
   const method = req.method ?? 'GET'
 
   if (isWrapperStaticPath(pathname)) {
-    serveWrapperStatic(pathname, res, config)
+    serveWrapperStatic(pathname, res)
     return
   }
   if (pathname === '/login' && method === 'GET') {

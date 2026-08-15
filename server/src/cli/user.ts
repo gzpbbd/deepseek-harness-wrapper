@@ -20,7 +20,7 @@ function promptHidden(query: string): Promise<string> {
       write(chunk.includes(query) ? chunk : '*'.repeat(chunk.length))
     }
     rl.question(query, (answer) => {
-      rl.output.write('\n')
+      process.stdout.write('\n')
       rl.close()
       resolve(answer)
     })
