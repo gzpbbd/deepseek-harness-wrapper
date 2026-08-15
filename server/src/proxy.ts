@@ -62,9 +62,7 @@ export function handleRequest(
   res: http.ServerResponse,
   config: WrapperConfig,
 ): void {
-  forwardHttp(req, res, config, isIndexRequest(req)
-    ? (html: string) => injectIntoIndexHtml(html, config.injectMobile)
-    : undefined)
+  forwardHttp(req, res, config, isIndexRequest(req) ? injectIntoIndexHtml : undefined)
 }
 
 /** Copy upstream response headers minus hop-by-hop (writeHead rejects some). */

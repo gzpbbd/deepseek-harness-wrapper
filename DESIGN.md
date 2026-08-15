@@ -7,8 +7,8 @@
 给 DeepSeek Harness（dsh）的 Web 界面套一层**独立网关**（wrapper），提供三件事：
 
 1. **账号登录**：未登录无法使用 dsh 的任何功能（强制认证）。
-2. **手机浏览器适配**：手机访问 dsh 页面时自动应用移动端样式与行为修补。
-3. **流量转发**：把浏览器与 dsh 之间的所有通信（页面、API、WebSocket）安全地搬运过去。
+2. **流量转发**：把浏览器与 dsh 之间的所有通信（页面、API、WebSocket）安全地搬运过去。
+3. **浏览器兼容**：向 dsh 页面注入旧浏览器缺失 API（`crypto.randomUUID`、`AbortSignal.timeout`）的 polyfill，公网 HTTP 远程访问不再报错。
 
 **核心约束：不修改 dsh 任何源码。** dsh 始终保持 `127.0.0.1:3080` 本机运行，网关面向局域网/公网；dsh 升级、破坏性迭代都不影响网关（网关只依赖 HTTP 协议层和 HTML 注入，不依赖 dsh 内部 API）。
 
@@ -28,8 +28,8 @@
 │  HTTP 服务器（Node 内置 http，零第三方运行时依赖）                        │
 │  ├─ 认证层：会话校验 → 放行 / 302 登录页 / 401 / 拒绝握手                │
 │  ├─ 转发层：HTTP 转发（改写 Host/Origin）+ WebSocket 透传                │
-│  ├─ 注入层：index.html 注入 polyfill + 手机适配脚本                      │
-│  └─ 静态层：托管登录页（Vue 构建产物）+ mobile.css/js                     │
+│  ├─ 注入层：index.html 注入旧浏览器 API polyfill（仅在缺失时生效）      │
+│  └─ 静态层：托管登录页（Vue 构建产物）                                  │
 └────────────────────────────────────────────────────────────────────────┘
       │  改写后的请求（Host: 127.0.0.1:3080）
       ▼
@@ -58,10 +58,9 @@ deepseek-harness-wrapper/
 │   ├── tests/               # vitest 单测 + 假后端集成测试
 │   ├── package.json
 │   └── tsconfig.json
-├── web/                     # 登录页前端（Vue 3 + Vite，手机自适应）
+├── web/                     # 登录页前端（Vue 3 + Vite，自适应）
 │   ├── src/
-│   └── vite.config.ts       # 构建输出到 server/static-dist（或约定目录）
-├── assets/                  # 注入用静态文件（mobile.css / mobile.js / patch.js）
+│   └── vite.config.ts       # 构建输出到 server/static-dist
 ├── data/                    # 运行时数据（users.json、sessions.json；gitignore）
 ├── deploy/                  # systemd unit、Dockerfile
 ├── DESIGN.md
@@ -76,7 +75,6 @@ deepseek-harness-wrapper/
 | 网关主体 | Node 22+（本机实测 24）、TypeScript 编译到 `server/dist` | 运行时**零第三方依赖**（只用 `node:http`/`node:crypto`/`node:fs`/`node:zlib`），部署只需 Node + 编译产物 |
 | 登录页 | Vue 3 + Vite | 维护者熟悉 Vue；Vite 构建为纯静态文件，由网关托管 |
 | 测试 | vitest（单测 + 假后端集成） | 轻量、贴近 Node 生态 |
-| 手机适配开发 | Playwright（手机视口 390×844 截图迭代） | 开发期验证用，不进入运行时依赖 |
 
 ## 六、流量路径与三类流量
 
@@ -127,7 +125,7 @@ deepseek-harness-wrapper/
 - `GET /login`（登录页）
 - `POST /login`（提交账号密码）
 - `POST /logout`（无会话也允许，幂等）
-- `/__wrapper/*`（网关自身静态资源：登录页产物、mobile.css/js、polyfill）
+- `/__wrapper/*`（网关自身静态资源：登录页产物）
 
 ### 7.4 登录接口
 
@@ -160,54 +158,16 @@ deepseek-harness-wrapper/
 
 ### 8.3 index.html 注入（`inject.ts`）
 
-只对 `index.html`（SPA 入口）注入，其他路径一律不改。注入内容（插在 `<head>` 开头）：
+只对 `index.html`（SPA 入口）注入，其他路径一律不改。注入一个**同步内联脚本**（插在 `<head>` 开头），在 dsh 的 module bundle 执行前安装两个仅在缺失时才生效的 polyfill：
 
-```html
-<script>
-  /* ① crypto.randomUUID polyfill：仅在缺失时安装，用 getRandomValues（非安全上下文可用）生成 v4 */
-  (function () {
-    if (typeof crypto === 'object' && typeof crypto.randomUUID !== 'function') {
-      crypto.randomUUID = function () {
-        var b = crypto.getRandomValues(new Uint8Array(16));
-        b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
-        var h = Array.from(b, function (x) { return x.toString(16).padStart(2, '0'); });
-        return h[0]+h[1]+h[2]+h[3]+'-'+h[4]+h[5]+'-'+h[6]+h[7]+'-'+h[8]+h[9]+'-'+h[10]+h[11]+h[12]+h[13]+h[14]+h[15];
-      };
-    }
-  })();
-</script>
-<link rel="stylesheet" href="/__wrapper/mobile.css" />
-<script src="/__wrapper/mobile.js" defer></script>
-```
+- `crypto.randomUUID`：用 `crypto.getRandomValues` 实现标准 v4——修复非安全上下文（HTTP 远程访问）下该 API 不可用的问题；
+- `AbortSignal.timeout`：兼容 2022 年之前的浏览器内核（dsh 的网页目录选择器等组件依赖它）。
 
-- ① 是**同步内联脚本**，必然早于 dsh 的 module bundle 执行，修复非安全上下文（HTTP 远程访问）下 `crypto.randomUUID` 不可用的问题；localhost/HTTPS 下自动闲置。
-- ②③ 是手机适配（见下），`mobile.css` 尽早应用减少闪烁，`mobile.js` 延迟执行等 dsh UI 渲染完成后再修补。
+localhost/HTTPS/新版浏览器下两个 polyfill 都自动闲置，零影响。
 
-## 九、手机适配设计
+## 九、手机适配（已移除）
 
-### 9.1 定位：注入式适配
-
-不改 dsh 前端，通过注入 CSS/JS 修补。dsh 已自带部分基础（viewport meta、窄窗口侧栏收起、PWA manifest），网关补"最后一公里"。
-
-### 9.2 `mobile.css`
-
-仅 `@media (max-width: 768px)` 生效，桌面完全不受影响：
-
-- 三栏布局压为单栏；侧栏平时隐藏，展开时以抽屉+遮罩呈现；详情栏（trajectory/terminal）改全屏页面。
-- 触控目标 ≥ 44px；输入框字体 ≥ 16px（防 iPhone 自动缩放）。
-- 适配刘海/底部横条：`env(safe-area-inset-*)`。
-
-### 9.3 `mobile.js`
-
-- 给 `<html>` 打手机模式标记（class）。
-- 汉堡按钮：点击滑出侧栏、点遮罩关闭。
-- 详情面板：手机上强制全屏化。
-- 软键盘：`visualViewport` 监听，输入框不被键盘遮挡。
-- UI 就绪探测：MutationObserver / 轮询等 dsh 渲染完成后才动手。
-
-### 9.4 选择器策略
-
-dsh 构建产物的类名是随机哈希，**禁止**依赖它们。选择器只使用稳定锚点：标签名、`data-*` 属性、页面结构层级。dsh 升级后需回归验证手机效果（README 中说明）。
+网关**不提供**手机 UI 适配。移动端体验由 dsh 侧的社区 UI 插件负责（如 `@linxin666/dsh-remote-web-ui` 等，通过 `dsh plugin --profile web add` 安装）；网关只保留对旧浏览器 API 的 polyfill 注入，不做任何样式干预，避免与社区插件冲突。
 
 ## 十、配置与命令行
 
@@ -249,13 +209,13 @@ dsh 构建产物的类名是随机哈希，**禁止**依赖它们。选择器只
 |---|---|---|
 | M1 转发跑通 | server 骨架：HTTP 转发 + Host 改写 + WebSocket 透传（暂不认证） | 浏览器经网关打开 dsh 页面、能发消息、进展实时显示 |
 | M2 登录 | 用户/会话/保护/限速 + Vue 登录页 | 未登录 302/401/拒握手；登录后全功能 |
-| M3 注入 | randomUUID polyfill + mobile.css/js 骨架 | 手机视口下页面可操作；HTTP 远程访问无 randomUUID 报错 |
-| M4 手机适配打磨 | Playwright 手机视口迭代 | 手机端完整可用（抽屉、全屏详情、软键盘） |
-| M5 部署与发布 | systemd + Dockerfile + README + LICENSE + 初始提交 | Linux 上一键部署；仓库可发布 GitHub |
+| M3 注入 | randomUUID + AbortSignal.timeout polyfill | HTTP 远程访问无 randomUUID/AbortSignal 报错（旧浏览器验证） |
+| M4 部署与发布 | systemd + Dockerfile + README + LICENSE | Linux 上一键部署；仓库可发布 GitHub |
 
 ## 十四、明确不做的事（v1）
 
 - 不做 HTTPS（用户已确认纯 HTTP）。
 - 不 fork / 修改 dsh 前端。
+- 不做手机 UI 适配（由 dsh 社区插件负责）。
 - 不做多用户数据隔离。
 - 不做 OIDC / 第三方登录 / 邮箱验证。

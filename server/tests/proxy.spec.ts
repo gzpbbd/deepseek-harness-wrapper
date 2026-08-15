@@ -50,13 +50,12 @@ describe('wrapper HTTP forwarding', () => {
     rmSync(dir, { recursive: true, force: true })
   })
 
-  it('forwards the index page with the wrapper injection', async () => {
+  it('forwards the index page with the wrapper polyfill injection', async () => {
     const res = await fetch(`http://127.0.0.1:${wrapperPort}/`)
     expect(res.status).toBe(200)
     const text = await res.text()
     expect(text).toContain('hello from fake dsh')
     expect(text).toContain('crypto.randomUUID')
-    expect(text).toContain('dsh-wrapper-mobile')
   })
 
   it('does not inject non-HTML responses', async () => {
@@ -66,7 +65,7 @@ describe('wrapper HTTP forwarding', () => {
       body: JSON.stringify({ hello: 'world' }),
     })
     expect(res.status).toBe(200)
-    expect(await res.text()).not.toContain('dsh-wrapper-mobile')
+    expect(await res.text()).not.toContain('crypto.randomUUID')
   })
 
   it('rewrites Host and Origin to the upstream authority', async () => {

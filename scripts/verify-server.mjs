@@ -20,11 +20,11 @@ if (login.status !== 200) process.exit(1)
 const anon = await fetch(`${base}/api/events.mux`, { redirect: 'manual' })
 console.log('anon api:', anon.status)
 
-// 3. Authenticated home forwards to dsh and carries injection
+// 3. Authenticated home forwards to dsh and carries the polyfill injection
 const home = await fetch(`${base}/`, { headers: { cookie } })
 const html = await home.text()
 console.log('home:', home.status, 'isDsh=' + html.includes('__DSH_BOOT__'))
-console.log('polyfill=' + html.includes('crypto.randomUUID') + ' mobileCss=' + html.includes('dsh-wrapper-mobile'))
+console.log('polyfill=' + html.includes('crypto.randomUUID'))
 
 // 4. Public entry (through the security group)
 const pub = await fetch('http://124.221.91.25:8011/', { headers: { cookie } })

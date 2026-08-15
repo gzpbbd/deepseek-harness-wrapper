@@ -53,9 +53,8 @@ try {
   const ok = login.status === 200
     && home.status === 200
     && text.includes('crypto.randomUUID')
-    && text.includes('dsh-wrapper-mobile')
     && text.includes('Fake DSH Home')
-  console.log(`login=${login.status} home=${home.status} injected=${text.includes('crypto.randomUUID')} mobileCss=${text.includes('dsh-wrapper-mobile')}`)
+  console.log(`login=${login.status} home=${home.status} injected=${text.includes('crypto.randomUUID')}`)
   if (!ok) process.exitCode = 1
 
   wrapper.closeAllConnections()

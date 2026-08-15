@@ -10,7 +10,7 @@
 
 - dsh：DeepSeek Harness Web（经 `npx @deepseek-ai/dsh web` 安装，版本 0.1.0-rc.6）
 - dsh-wrapper：独立认证网关（deepseek-harness-wrapper 项目），提供账号登录、HTTP/WebSocket 转发、旧浏览器 API polyfill（randomUUID / AbortSignal.timeout）
-- 移动端适配由 dsh 内已安装的社区插件负责（@linxin666/dsh-remote-web-ui、dsh-web-ui-all 等，见 dsh 前端 `__DSH_BOOT__`），因此网关关闭了自身的移动端注入（WRAPPER_INJECT_MOBILE=0）
+- 移动端适配由 dsh 内已安装的社区插件负责（@linxin666/dsh-remote-web-ui、dsh-web-ui-all 等，见 dsh 前端 `__DSH_BOOT__`），网关只注入旧浏览器 API polyfill，不做样式干预
 
 ## 端口与访问
 

@@ -1,7 +1,7 @@
 /**
  * Static assets served by the wrapper itself: the login SPA (built from web/
- * into server/static-dist) and later the injected mobile.css / mobile.js,
- * all under /__wrapper/*. The /login page is the SPA's index.html.
+ * into server/static-dist), all under /__wrapper/*. The /login page is the
+ * SPA's index.html.
  */
 
 import { readFileSync } from 'node:fs'

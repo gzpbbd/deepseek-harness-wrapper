@@ -1,13 +1,8 @@
 /**
- * index.html injection: the wrapper's additions to the dsh SPA entry — the
- * crypto.randomUUID polyfill (insecure HTTP origins only), the mobile CSS,
- * and the mobile runtime script. The polyfill is a synchronous inline script
- * so it runs before the dsh module bundle; the style applies early to avoid
- * flash; the runtime script observes the DOM and waits for the dsh shell.
+ * index.html injection: API polyfills for older browsers, injected as a
+ * synchronous inline script at the start of <head> so they run before the
+ * dsh module bundle.
  */
-
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 
 /** Polyfills installed only when the browser lacks the API. */
 const API_POLYFILLS = `<script>
@@ -39,32 +34,21 @@ const API_POLYFILLS = `<script>
 })();
 <\/script>`
 
-/** Read one wrapper-owned injected asset (mobile.css / mobile.js). */
-function readInjectedAsset(name: string): string {
-  return readFileSync(fileURLToPath(new URL(`../static-assets/${name}`, import.meta.url)), 'utf8')
-}
-
 /**
- * Build the injection block: API polyfills always; the mobile style and
- * runtime only when enabled.
- * @param includeMobile - whether to include the mobile adaptation assets.
+ * Build the injection block (the API polyfills).
  * @returns the HTML fragment to place at the start of <head>.
  */
-export function buildInjection(includeMobile: boolean): string {
-  if (!includeMobile) return API_POLYFILLS
-  const css = readInjectedAsset('mobile.css')
-  const js = readInjectedAsset('mobile.js')
-  return `${API_POLYFILLS}\n<style>\n${css}\n</style>\n<script>\n${js}\n<\/script>`
+export function buildInjection(): string {
+  return API_POLYFILLS
 }
 
 /**
  * Inject the wrapper additions into a dsh index.html document.
  * @param html - the original document.
- * @param includeMobile - whether to include the mobile adaptation assets.
  * @returns the document with the injection at the start of <head>.
  */
-export function injectIntoIndexHtml(html: string, includeMobile = true): string {
-  const injection = buildInjection(includeMobile)
+export function injectIntoIndexHtml(html: string): string {
+  const injection = buildInjection()
   if (html.includes('<head>')) return html.replace('<head>', `<head>${injection}`)
   return html.replace(/<html[^>]*>/i, (match) => `${match}${injection}`)
 }
