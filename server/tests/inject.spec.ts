@@ -20,9 +20,11 @@ describe('injectIntoIndexHtml', () => {
     expect(injected.indexOf('crypto.randomUUID')).toBeGreaterThan(injected.indexOf('<html>'))
   })
 
-  it('builds an injection that only installs the polyfill when randomUUID is missing', () => {
+  it('builds an injection that only installs polyfills when the API is missing', () => {
     const injection = buildInjection()
     expect(injection).toContain('typeof crypto.randomUUID !== \'function\'')
     expect(injection).toContain('getRandomValues')
+    expect(injection).toContain('typeof AbortSignal.timeout !== \'function\'')
+    expect(injection).toContain('DOMException(\'TimeoutError\'')
   })
 })

@@ -17,8 +17,10 @@ def main() -> int:
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="msedge", headless=True)
         context = browser.new_context(viewport={"width": 390, "height": 844})
-        # Simulate an insecure origin lacking crypto.randomUUID before any page script.
-        context.add_init_script("try { delete Crypto.prototype.randomUUID } catch (e) {}")
+        # Simulate an insecure origin lacking crypto.randomUUID and an older
+        # engine lacking AbortSignal.timeout, before any page script.
+        context.add_init_script("""try { delete Crypto.prototype.randomUUID } catch (e) {}
+            try { delete AbortSignal.timeout } catch (e) {}""")
         page = context.new_page()
 
         page.goto(f"{WRAPPER}/login")
@@ -61,6 +63,20 @@ def main() -> int:
         }""")
         assert state["isFunction"], "crypto.randomUUID was not polyfilled"
         assert UUID_RE.match(state["sample"]), f"polyfilled UUID invalid: {state['sample']}"
+
+        # 1b. AbortSignal.timeout polyfilled after the init script deleted it.
+        abort = page.evaluate("""() => {
+            const fn = AbortSignal.timeout;
+            if (typeof fn !== 'function') return { ok: false };
+            try {
+                const signal = fn(5000);
+                return { ok: signal instanceof AbortSignal && typeof signal.aborted === 'boolean' };
+            } catch (e) {
+                return { ok: false, error: String(e) };
+            }
+        }""")
+        print("ABORT", abort)
+        assert abort["ok"], f"AbortSignal.timeout not usable: {abort}"
 
         # 2. injection present and mobile class applied (390px viewport)
         injected = page.evaluate("""() => {

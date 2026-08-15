@@ -9,10 +9,11 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-/** Polyfill installed only when the browser lacks crypto.randomUUID. */
-const RANDOM_UUID_POLYFILL = `<script>
-/* deepseek-harness-wrapper: crypto.randomUUID polyfill for insecure origins
-   (crypto.getRandomValues is available everywhere; randomUUID is not). */
+/** Polyfills installed only when the browser lacks the API. */
+const API_POLYFILLS = `<script>
+/* deepseek-harness-wrapper: API polyfills for older browsers —
+   crypto.randomUUID (insecure origins) and AbortSignal.timeout (pre-2022
+   engines). Each installs only when the native API is missing. */
 (function () {
   if (typeof crypto === 'object' && typeof crypto.randomUUID !== 'function') {
     crypto.randomUUID = function () {
@@ -21,6 +22,18 @@ const RANDOM_UUID_POLYFILL = `<script>
       b[8] = (b[8] & 0x3f) | 0x80;
       var h = Array.from(b, function (x) { return x.toString(16).padStart(2, '0'); });
       return h[0]+h[1]+h[2]+h[3]+'-'+h[4]+h[5]+'-'+h[6]+h[7]+'-'+h[8]+h[9]+'-'+h[10]+h[11]+h[12]+h[13]+h[14]+h[15];
+    };
+  }
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout !== 'function') {
+    AbortSignal.timeout = function (ms) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () {
+        ctrl.abort(new DOMException('TimeoutError', 'TimeoutError'));
+      }, ms);
+      if (typeof ctrl.signal.addEventListener === 'function') {
+        ctrl.signal.addEventListener('abort', function () { clearTimeout(timer); });
+      }
+      return ctrl.signal;
     };
   }
 })();
@@ -38,7 +51,7 @@ function readInjectedAsset(name: string): string {
 export function buildInjection(): string {
   const css = readInjectedAsset('mobile.css')
   const js = readInjectedAsset('mobile.js')
-  return `${RANDOM_UUID_POLYFILL}\n<style>\n${css}\n</style>\n<script>\n${js}\n<\/script>`
+  return `${API_POLYFILLS}\n<style>\n${css}\n</style>\n<script>\n${js}\n<\/script>`
 }
 
 /**
