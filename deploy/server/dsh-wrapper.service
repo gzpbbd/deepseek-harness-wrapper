@@ -1,0 +1,21 @@
+[Unit]
+Description=DeepSeek Harness wrapper (auth gateway in front of dsh web)
+After=network.target dsh-web.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/dsh-wrapper
+Environment=PATH=/home/ubuntu/node/bin:/usr/local/bin:/usr/bin:/bin
+Environment=WRAPPER_PORT=8011
+Environment=WRAPPER_TARGET=http://127.0.0.1:3080
+Environment=WRAPPER_DATA_DIR=/home/ubuntu/dsh-wrapper/data
+Environment=WRAPPER_INJECT_MOBILE=0
+Environment=WRAPPER_BOOTSTRAP_USER=admin
+Environment=WRAPPER_BOOTSTRAP_PASSWORD=CHANGE_ME
+ExecStart=/home/ubuntu/node/bin/node /home/ubuntu/dsh-wrapper/server/dist/main.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

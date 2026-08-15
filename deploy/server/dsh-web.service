@@ -1,0 +1,15 @@
+[Unit]
+Description=DeepSeek Harness web (dsh)
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu
+Environment=PATH=/home/ubuntu/node/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/ubuntu/node/bin/npx --no-install @deepseek-ai/dsh web
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
