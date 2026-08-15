@@ -1,9 +1,10 @@
 /** Auth gate behavior: protection, login/logout, rate limiting, CSRF, WS. */
 
 import http from 'node:http'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { AddressInfo } from 'node:net'
 import { SessionStore } from '../src/auth/sessions.js'
@@ -11,6 +12,9 @@ import { UserStore } from '../src/auth/users.js'
 import { loadConfig } from '../src/config.js'
 import { createWrapperServer } from '../src/main.js'
 import { createFakeDsh } from './fake-dsh.js'
+
+/** Whether the built login SPA is present (skip asset tests on a fresh checkout). */
+const loginDistExists = existsSync(fileURLToPath(new URL('../static-dist/index.html', import.meta.url)))
 
 /** Raw HTTP GET that does not follow redirects (fetch would). */
 function rawGet(url: string, headers: Record<string, string> = {}): Promise<{ status: number; location?: string }> {
@@ -160,5 +164,16 @@ describe('login flow', () => {
       body: JSON.stringify({ username: 'alice', password: 'password123' }),
     })
     expect(res.status).toBe(403)
+  })
+
+  it.skipIf(!loginDistExists)('serves login page assets without authentication', async () => {
+    const page = await fetch(`${base()}/login`, { headers: { accept: 'text/html' } })
+    expect(page.status).toBe(200)
+    const html = await page.text()
+    const assetPath = /\/__wrapper\/assets\/[^"']+/.exec(html)?.[0]
+    expect(assetPath, 'login page should reference /__wrapper assets').toBeDefined()
+    const asset = await fetch(`${base()}${assetPath}`)
+    expect(asset.status).toBe(200)
+    expect(asset.headers.get('content-type')).toMatch(/javascript|css/)
   })
 })

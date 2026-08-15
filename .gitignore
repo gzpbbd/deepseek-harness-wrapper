@@ -6,3 +6,5 @@ data/
 *.log
 .DS_Store
 .idea/
+/login-page.png
+/after-login.png
