@@ -185,7 +185,7 @@ input:focus {
 
 /* Mobile / tablet: card fills the width, aligned toward the top. */
 @media (max-width: 768px) {
-  body { align-items: flex-start; padding-top: 8vh; }
+  body { align-items: flex-start; padding-top: 4vh; }
   .card { padding: 24px 20px; }
   h1 { font-size: 20px; margin-bottom: 20px; }
 }

@@ -7,7 +7,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "dev": "tsx src/main.ts",
+    "dev": "tsx watch src/main.ts",
     "test": "vitest run",
     "user": "tsx src/cli/user.ts"
   },

@@ -10,6 +10,7 @@
     ]
   },
   "scripts": {
+    "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r --filter \"./server\" build && pnpm -r --filter \"./web\" build",
     "start": "pnpm --filter \"./server\" start",
     "test": "pnpm -r --filter \"./server\" test",
