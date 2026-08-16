@@ -40,7 +40,7 @@ docker run -d --name dsh-wrapper \
   gzpbbdbbd/deepseek-harness-wrapper:latest
 ```
 
-`host.docker.internal` points at the DeepSeek Harness on the host; with `--network host` on Linux, use `http://127.0.0.1:3080` instead. Then open `http://<server-address>:8080` and log in with the account above.
+`host.docker.internal` is how the container reaches DeepSeek Harness on the host (just copy it as-is). Then open `http://<server-address>:8080` and log in with the account above.
 
 ### Option 2: From source
 

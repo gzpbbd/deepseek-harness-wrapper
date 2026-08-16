@@ -40,7 +40,7 @@ docker run -d --name dsh-wrapper \
   gzpbbdbbd/deepseek-harness-wrapper:latest
 ```
 
-`host.docker.internal` 是容器访问宿主机 DeepSeek Harness 的地址；Linux 使用 `--network host` 时改为 `http://127.0.0.1:3080`。启动后访问 `http://<服务器地址>:8080`，用上面的账号登录。
+`host.docker.internal` 是容器访问宿主机上 DeepSeek Harness 的地址（照抄即可）。启动后访问 `http://<服务器地址>:8080`，用上面的账号登录。
 
 ### 方案二：从源码安装
 
