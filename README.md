@@ -33,6 +33,7 @@ npx @deepseek-ai/dsh web
 ```sh
 docker run -d --name dsh-wrapper \
   -p 8080:8080 \
+  --add-host=host.docker.internal:host-gateway \
   -v wrapper-data:/data \
   -e WRAPPER_TARGET=http://host.docker.internal:3080 \
   -e WRAPPER_BOOTSTRAP_USER=admin \
@@ -40,7 +41,7 @@ docker run -d --name dsh-wrapper \
   gzpbbdbbd/deepseek-harness-wrapper:latest
 ```
 
-`host.docker.internal` 是容器访问宿主机上 DeepSeek Harness 的地址（照抄即可）。启动后访问 `http://<服务器地址>:8080`，用上面 `docker run` 命令里 `WRAPPER_BOOTSTRAP_USER`（默认 `admin`）和 `WRAPPER_BOOTSTRAP_PASSWORD` 设置的账号密码登录。
+`host.docker.internal` 是容器访问宿主机上 DeepSeek Harness 的地址，`--add-host=host.docker.internal:host-gateway` 让容器能解析它（Linux 服务器必需，照抄即可）。启动后访问 `http://<服务器地址>:8080`，用上面 `docker run` 命令里 `WRAPPER_BOOTSTRAP_USER`（默认 `admin`）和 `WRAPPER_BOOTSTRAP_PASSWORD` 设置的账号密码登录。
 
 ### 方案二：从源码安装
 

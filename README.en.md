@@ -33,6 +33,7 @@ npx @deepseek-ai/dsh web
 ```sh
 docker run -d --name dsh-wrapper \
   -p 8080:8080 \
+  --add-host=host.docker.internal:host-gateway \
   -v wrapper-data:/data \
   -e WRAPPER_TARGET=http://host.docker.internal:3080 \
   -e WRAPPER_BOOTSTRAP_USER=admin \
@@ -40,7 +41,7 @@ docker run -d --name dsh-wrapper \
   gzpbbdbbd/deepseek-harness-wrapper:latest
 ```
 
-`host.docker.internal` is how the container reaches DeepSeek Harness on the host (just copy it as-is). Then open `http://<server-address>:8080` and log in with the account set by `WRAPPER_BOOTSTRAP_USER` (default `admin`) and `WRAPPER_BOOTSTRAP_PASSWORD` in the `docker run` command above.
+`host.docker.internal` is how the container reaches DeepSeek Harness on the host; `--add-host=host.docker.internal:host-gateway` makes it resolvable (required on Linux servers — copy as-is). Then open `http://<server-address>:8080` and log in with the account set by `WRAPPER_BOOTSTRAP_USER` (default `admin`) and `WRAPPER_BOOTSTRAP_PASSWORD` in the `docker run` command above.
 
 ### Option 2: From source
 
