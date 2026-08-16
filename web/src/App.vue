@@ -183,9 +183,9 @@ input:focus {
 .submit:hover:not(:disabled) { background: #4f46e5; }
 .submit:disabled { opacity: 0.6; cursor: default; }
 
-/* Mobile: card fills the width, aligned toward the top. */
-@media (max-width: 480px) {
-  body { align-items: flex-start; padding-top: 12vh; }
+/* Mobile / tablet: card fills the width, aligned toward the top. */
+@media (max-width: 768px) {
+  body { align-items: flex-start; padding-top: 8vh; }
   .card { padding: 24px 20px; }
   h1 { font-size: 20px; margin-bottom: 20px; }
 }
