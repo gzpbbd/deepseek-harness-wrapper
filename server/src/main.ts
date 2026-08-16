@@ -20,6 +20,7 @@ import {
 import { SessionStore } from './auth/sessions.js'
 import { UserStore } from './auth/users.js'
 import { loadConfig, type WrapperConfig } from './config.js'
+import { loadDotEnv } from './env.js'
 import { handleRequest } from './proxy.js'
 import { isWrapperStaticPath, serveLoginPage, serveWrapperStatic } from './static.js'
 import { handleUpgrade } from './websocket.js'
@@ -113,6 +114,7 @@ function routeRequest(
 
 /** Start the wrapper with the resolved configuration. */
 export function main(): void {
+  loadDotEnv('.env')
   const config = loadConfig()
   const server = createWrapperServer(config)
   server.on('error', (error) => {

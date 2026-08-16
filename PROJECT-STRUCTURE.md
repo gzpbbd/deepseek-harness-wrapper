@@ -8,6 +8,7 @@ deepseek-harness-wrapper/
 ├── PROJECT-STRUCTURE.md   # 本文件：目录结构详解
 ├── DESIGN.md              # 架构设计文档（认证、转发、注入的设计决策）
 ├── LICENSE                # MIT 协议
+├── .env.example           # 配置模板（复制为 .env 后填写）
 ├── package.json           # 根工作区：统一命令入口（build / start / test / user）
 ├── pnpm-workspace.yaml    # 声明 server 和 web 两个工作区包
 │
@@ -29,8 +30,9 @@ server/
 ├── tsconfig.json
 ├── vitest.config.ts
 ├── src/
-│   ├── main.ts        # 入口：创建 HTTP 服务器；路由分发 + WebSocket 升级监听
+│   ├── main.ts        # 入口：加载 .env → 创建 HTTP 服务器；路由分发 + WebSocket 升级监听
 │   ├── config.ts      # 配置：从环境变量读取（端口/上游地址/数据目录/会话时长…）
+│   ├── env.ts         # .env 文件加载器（零依赖，启动时把 .env 读入环境变量）
 │   ├── auth/          # 认证模块
 │   │   ├── users.ts       # 用户存储：JSON 文件 + scrypt 密码哈希（不存明文）
 │   │   ├── sessions.ts    # 会话：随机 token（落盘只存 sha256 哈希）+ 过期清理
@@ -114,6 +116,7 @@ web/
 
 | 想做什么 | 去哪里 |
 |---|---|
+| 配置端口/账号/上游 | 复制 `.env.example` 为 `.env` 后编辑（启动时自动加载） |
 | 加/删/列账号 | `pnpm run user add/list/remove <name>` |
 | 改登录页 | `web/src/App.vue` → `pnpm run build` |
 | 改网关配置 | `server/src/config.ts`（环境变量见 README 配置表） |
