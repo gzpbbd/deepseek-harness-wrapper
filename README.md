@@ -1,6 +1,10 @@
 # deepseek-harness-wrapper
 
-给 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 加一层**登录认证网关**：未登录无法访问，登录后可从任何设备使用。不修改 DeepSeek Harness 源码，它保持只在服务器本机（`127.0.0.1`）运行。
+中文 | [English](README.en.md)
+
+DeepSeek Harness 自带的 Web 服务默认只在本机（`127.0.0.1`）监听——手机、其它电脑访问不了，而且**没有登录校验**，部署到云服务器后任何人都能直接使用。
+
+deepseek-harness-wrapper 是一个部署在 DeepSeek Harness 前面的**登录认证网关**：它对外提供访问，未登录一律拒绝，登录后把请求原样转发给 DeepSeek Harness。不修改 DeepSeek Harness 任何源码。
 
 ```
 手机/浏览器 ──> deepseek-harness-wrapper ──> DeepSeek Harness（127.0.0.1:3080）
@@ -33,7 +37,7 @@ docker run -d --name dsh-wrapper \
   -e WRAPPER_TARGET=http://host.docker.internal:3080 \
   -e WRAPPER_BOOTSTRAP_USER=admin \
   -e WRAPPER_BOOTSTRAP_PASSWORD=你的强密码 \
-  gzpbbd/deepseek-harness-wrapper:latest
+  gzpbbdbbd/deepseek-harness-wrapper:latest
 ```
 
 `host.docker.internal` 是容器访问宿主机 DeepSeek Harness 的地址；Linux 使用 `--network host` 时改为 `http://127.0.0.1:3080`。启动后访问 `http://<服务器地址>:8080`，用上面的账号登录。
