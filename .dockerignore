@@ -1,0 +1,12 @@
+# Build context exclusions (keep the context small and symlink-free).
+node_modules
+**/node_modules
+server/dist
+server/static-dist
+data
+.env
+.git
+.idea
+*.png
+*.jpg
+*.log
