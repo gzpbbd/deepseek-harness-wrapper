@@ -17,11 +17,13 @@ export interface SessionStoreLike {
   create(username: string, ttlMs: number): string
   verify(token: string | undefined): string | null
   revoke(token: string | undefined): void
+  revokeAllForUser(username: string): void
 }
 
 /** The user-service surface the wrapper consumes (injectable in tests). */
 export interface UserStoreLike {
   has(username: string): boolean
+  remove(username: string): boolean
   create(username: string, password: string): Promise<void>
   verify(username: string, password: string): Promise<boolean>
 }

@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AddressInfo } from 'node:net'
 import { SessionStore } from '../src/auth/sessions.js'
 import { UserStore } from '../src/auth/users.js'
@@ -175,5 +175,33 @@ describe('login flow', () => {
     const asset = await fetch(`${base()}${assetPath}`)
     expect(asset.status).toBe(200)
     expect(asset.headers.get('content-type')).toMatch(/javascript|css/)
+  })
+
+  it('recreates the bootstrap user when the name exists and invalidates old sessions', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'wrapper-bootstrap-'))
+    const users = new UserStore(join(dir, 'users.json'))
+    await users.create('alice', 'old-password-123')
+    const sessions = new SessionStore(join(dir, 'sessions.json'))
+    const oldToken = sessions.create('alice', 60_000)
+    const config = loadConfig({
+      WRAPPER_PORT: '0',
+      WRAPPER_BIND_HOST: '127.0.0.1',
+      WRAPPER_TARGET: `http://127.0.0.1:${dshPort}`,
+      WRAPPER_BOOTSTRAP_USER: 'alice',
+      WRAPPER_BOOTSTRAP_PASSWORD: 'new-password-456',
+    })
+    const wrapper = createWrapperServer(config, { users, sessions })
+    await new Promise<void>((resolve) => wrapper.listen(0, '127.0.0.1', resolve))
+    try {
+      await vi.waitFor(async () => {
+        expect(await users.verify('alice', 'new-password-456')).toBe(true)
+      }, { timeout: 5000, interval: 50 })
+      expect(await users.verify('alice', 'old-password-123')).toBe(false)
+      expect(sessions.verify(oldToken)).toBeNull()
+    } finally {
+      wrapper.closeAllConnections()
+      await new Promise<void>((resolve) => wrapper.close(() => resolve()))
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })

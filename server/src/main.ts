@@ -18,7 +18,7 @@ import {
   type UserStoreLike,
 } from './auth/routes.js'
 import { SessionStore } from './auth/sessions.js'
-import { UserStore } from './auth/users.js'
+import { normalizeUsername, UserStore } from './auth/users.js'
 import { loadConfig, type WrapperConfig } from './config.js'
 import { loadDotEnv } from './env.js'
 import { handleRequest } from './proxy.js'
@@ -45,10 +45,17 @@ export function createWrapperServer(config: WrapperConfig, runtime?: Partial<Wra
   const sessions = runtime?.sessions ?? new SessionStore(join(config.dataDir, 'sessions.json'))
   const limiter = new RateLimiter()
 
+  // Bootstrap account from config: if the name already exists, recreate it
+  // with the configured password and revoke its old sessions, so .env always
+  // wins for the account it names.
   if (config.bootstrapUser !== undefined
-    && config.bootstrapPassword !== undefined
-    && !users.has(config.bootstrapUser)) {
-    users.create(config.bootstrapUser, config.bootstrapPassword).catch((error: unknown) => {
+    && config.bootstrapPassword !== undefined) {
+    const name = normalizeUsername(config.bootstrapUser)
+    if (users.has(name)) {
+      users.remove(name)
+      sessions.revokeAllForUser(name)
+    }
+    users.create(name, config.bootstrapPassword).catch((error: unknown) => {
       console.error(`bootstrap user creation failed: ${String(error)}`)
     })
   }

@@ -77,8 +77,10 @@ async function submit(): Promise<void> {
 
 <style>
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; min-height: 100%; }
 body {
+  min-height: 100vh;
+  min-height: 100dvh;
   font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
   background: linear-gradient(135deg, #f9faff 0%, #f5f7ff 100%);
@@ -183,9 +185,8 @@ input:focus {
 .submit:hover:not(:disabled) { background: #4f46e5; }
 .submit:disabled { opacity: 0.6; cursor: default; }
 
-/* Mobile / tablet: card fills the width, aligned toward the top. */
+/* Mobile / tablet: card fills the width and stays vertically centered. */
 @media (max-width: 768px) {
-  body { align-items: flex-start; padding-top: 4vh; }
   .card { padding: 24px 20px; }
   h1 { font-size: 20px; margin-bottom: 20px; }
 }

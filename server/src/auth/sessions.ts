@@ -125,6 +125,22 @@ export class SessionStore {
     if (this.sessions.delete(tokenHash)) this.save()
   }
 
+  /**
+   * Revoke every session belonging to one user (used when a bootstrap
+   * account is recreated with a new password).
+   * @param username - normalized user name.
+   */
+  revokeAllForUser(username: string): void {
+    let changed = false
+    for (const [tokenHash, record] of this.sessions) {
+      if (record.username === username) {
+        this.sessions.delete(tokenHash)
+        changed = true
+      }
+    }
+    if (changed) this.save()
+  }
+
   /** All sessions for one user (used by the CLI). */
   listForUser(username: string): SessionRecord[] {
     return [...this.sessions.values()].filter(record => record.username === username)

@@ -71,7 +71,7 @@ pnpm run start         # 启动，默认 8080
 |---|---|
 | `WRAPPER_PORT` | 网关端口（默认 `8080`） |
 | `WRAPPER_TARGET` | DeepSeek Harness 地址（默认 `http://127.0.0.1:3080`） |
-| `WRAPPER_BOOTSTRAP_USER` / `WRAPPER_BOOTSTRAP_PASSWORD` | 首次启动自动创建的登录账号 |
+| `WRAPPER_BOOTSTRAP_USER` / `WRAPPER_BOOTSTRAP_PASSWORD` | 启动时自动创建/重置的登录账号（同名会覆盖密码） |
 
 启动后访问 `http://<服务器地址>:8080` 登录使用。
 

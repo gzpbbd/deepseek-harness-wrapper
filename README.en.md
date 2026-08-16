@@ -71,7 +71,7 @@ Configuration:
 |---|---|
 | `WRAPPER_PORT` | Gateway port (default `8080`) |
 | `WRAPPER_TARGET` | DeepSeek Harness address (default `http://127.0.0.1:3080`) |
-| `WRAPPER_BOOTSTRAP_USER` / `WRAPPER_BOOTSTRAP_PASSWORD` | Login account created automatically on first start |
+| `WRAPPER_BOOTSTRAP_USER` / `WRAPPER_BOOTSTRAP_PASSWORD` | Login account created/reset on startup (same name overwrites the password) |
 
 Open `http://<server-address>:8080` and log in.
 
