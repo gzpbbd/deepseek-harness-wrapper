@@ -1,7 +1,6 @@
 # deepseek-harness-wrapper — multi-stage build.
 # The server runtime has zero third-party dependencies (Node built-ins only),
-# so the runtime image ships just the compiled server, the built login SPA,
-# and the injected mobile assets.
+# so the runtime image ships just the compiled server and the built login SPA.
 
 # ── build stage ────────────────────────────────────────────────────────────
 FROM node:22-alpine AS build
@@ -25,7 +24,6 @@ ENV WRAPPER_TARGET=http://127.0.0.1:3080
 ENV WRAPPER_DATA_DIR=/data
 COPY --from=build /app/server/dist ./server/dist
 COPY --from=build /app/server/static-dist ./server/static-dist
-COPY --from=build /app/server/static-assets ./server/static-assets
 VOLUME ["/data"]
 EXPOSE 8080
 USER node

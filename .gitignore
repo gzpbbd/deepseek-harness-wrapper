@@ -6,5 +6,3 @@ data/
 *.log
 .DS_Store
 .idea/
-/*.png
-/*.jpg
