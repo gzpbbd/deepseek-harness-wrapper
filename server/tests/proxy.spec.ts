@@ -1,5 +1,6 @@
 /** Wrapper forwarding behavior against a fake dsh upstream. */
 
+import http from 'node:http'
 import { mkdtempSync, rmSync } from 'node:fs'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -8,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { UserStore } from '../src/auth/users.js'
 import { loadConfig } from '../src/config.js'
 import { createWrapperServer, type SessionStoreLike } from '../src/main.js'
+import { upstreamRequestHeaders } from '../src/proxy.js'
 import { createFakeDsh } from './fake-dsh.js'
 
 /** Auth stub that admits every request; forwarding tests exercise the gate elsewhere. */
@@ -16,6 +18,29 @@ const allowAllSessions: SessionStoreLike = {
   verify: () => 'tester',
   revoke: () => {},
 }
+
+describe('upstreamRequestHeaders', () => {
+  it('names the loopback authority in Host/Origin even for a non-loopback target', () => {
+    const config = loadConfig({ WRAPPER_TARGET: 'http://host.docker.internal:3080' })
+    const req = {
+      headers: { host: 'localhost:8080', origin: 'http://localhost:8080' },
+    } as unknown as http.IncomingMessage
+    const headers = upstreamRequestHeaders(req, config)
+    expect(headers.host).toBe('127.0.0.1:3080')
+    expect(headers.origin).toBe('http://127.0.0.1:3080')
+  })
+
+  it('drops hop-by-hop headers', () => {
+    const config = loadConfig({ WRAPPER_TARGET: 'http://127.0.0.1:3080' })
+    const req = {
+      headers: { connection: 'keep-alive', 'transfer-encoding': 'chunked', accept: '*/*' },
+    } as unknown as http.IncomingMessage
+    const headers = upstreamRequestHeaders(req, config)
+    expect(headers.connection).toBeUndefined()
+    expect(headers['transfer-encoding']).toBeUndefined()
+    expect(headers.accept).toBe('*/*')
+  })
+})
 
 describe('wrapper HTTP forwarding', () => {
   let fakeDsh: ReturnType<typeof createFakeDsh>

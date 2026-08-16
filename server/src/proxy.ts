@@ -22,9 +22,11 @@ const MAX_INDEX_BYTES = 2 * 1024 * 1024
 
 /**
  * Build the upstream request headers from the browser's: drop hop-by-hop
- * headers and rewrite Host/Origin to the upstream target. The dsh trust fence
- * compares Origin against Host and refuses an unknown Host, so both must name
- * the upstream authority.
+ * headers and rewrite Host/Origin to the loopback authority dsh trusts.
+ * dsh's browser-trust fence accepts loopback hosts only, so the headers name
+ * 127.0.0.1 (with the target's port) regardless of how the target is
+ * addressed (e.g. `host.docker.internal` in a container); only the TCP
+ * connection uses the target hostname.
  * @param req - the browser request.
  * @param config - wrapper configuration carrying the upstream target.
  * @returns headers safe to send on the upstream hop.
@@ -38,9 +40,13 @@ export function upstreamRequestHeaders(
     if (HOP_BY_HOP.has(name.toLowerCase())) continue
     headers[name] = value
   }
-  headers.host = config.target.host
+  const port = config.target.port !== ''
+    ? config.target.port
+    : config.target.protocol === 'https:' ? '443' : '80'
+  const authority = `127.0.0.1:${port}`
+  headers.host = authority
   const origin = req.headers.origin
-  if (origin !== undefined) headers.origin = config.target.origin
+  if (origin !== undefined) headers.origin = `${config.target.protocol}//${authority}`
   return headers
 }
 
