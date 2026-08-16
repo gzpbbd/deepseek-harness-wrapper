@@ -114,7 +114,11 @@ function routeRequest(
 
 /** Start the wrapper with the resolved configuration. */
 export function main(): void {
+  // Under pnpm workspaces the server script runs with cwd = server/, so the
+  // project-root .env is not at cwd. Try both: cwd first, then the wrapper
+  // root (one level up from this package). Missing files are no-ops.
   loadDotEnv('.env')
+  loadDotEnv(fileURLToPath(new URL('../../.env', import.meta.url)))
   const config = loadConfig()
   const server = createWrapperServer(config)
   server.on('error', (error) => {
