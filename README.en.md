@@ -2,9 +2,14 @@
 
 [中文](README.md) | English
 
-DeepSeek Harness's built-in web server only listens on the local machine (`127.0.0.1`) — phones and other computers cannot reach it, and there is no login check, so once deployed to a cloud server anyone could use it directly.
+## Background
 
-deepseek-harness-wrapper is a **login authentication gateway** that sits in front of DeepSeek Harness: it serves external access, rejects everything unauthenticated, and forwards requests to DeepSeek Harness as-is after login. It does not modify any DeepSeek Harness source code.
+DeepSeek Harness is a web service, but deploying it to a cloud server has two problems:
+
+1. **No login check — insecure**: anyone can access and use it directly.
+2. **Only accepts localhost (`127.0.0.1`)**: phones and remote computers cannot reach it.
+
+This project solves both problems by placing a **login authentication gateway** in front of DeepSeek Harness, so that after deploying to a public cloud server, your personal phone or computer can access it **securely**. It does not modify any DeepSeek Harness source code.
 
 ```
 Phone / browser ──> deepseek-harness-wrapper ──> DeepSeek Harness (127.0.0.1:3080)
