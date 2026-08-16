@@ -77,7 +77,7 @@ async function submit(): Promise<void> {
 
 <style>
 * { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; }
+html, body { margin: 0; height: 100%; }
 body {
   font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
@@ -90,9 +90,10 @@ body {
   padding-bottom: max(16px, env(safe-area-inset-bottom));
 }
 
-.login { width: 100%; max-width: 380px; }
+.login { width: 420px; max-width: calc(100vw - 32px); }
 
 .card {
+  width: 100%;
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.04);
   border-radius: 12px;
