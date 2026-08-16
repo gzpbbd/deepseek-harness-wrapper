@@ -46,14 +46,7 @@ docker run -d --name deepseek-harness-wrapper \
 **Windows / Mac (Docker Desktop):**
 
 ```sh
-docker run -d --name deepseek-harness-wrapper \
-  -p 8080:8080 \
-  --add-host=host.docker.internal:host-gateway \
-  -v wrapper-data:/data \
-  -e WRAPPER_TARGET=http://host.docker.internal:3080 \
-  -e WRAPPER_BOOTSTRAP_USER=admin \
-  -e WRAPPER_BOOTSTRAP_PASSWORD=your-strong-password \
-  gzpbbdbbd/deepseek-harness-wrapper:latest
+docker run -d --name deepseek-harness-wrapper -p 8080:8080 --add-host=host.docker.internal:host-gateway -v wrapper-data:/data -e WRAPPER_TARGET=http://host.docker.internal:3080 -e WRAPPER_BOOTSTRAP_USER=admin -e WRAPPER_BOOTSTRAP_PASSWORD=your-strong-password gzpbbdbbd/deepseek-harness-wrapper:latest
 ```
 
 Open `http://<server-address>:8080` and log in with the account set by `WRAPPER_BOOTSTRAP_USER` (default `admin`) and `WRAPPER_BOOTSTRAP_PASSWORD`.

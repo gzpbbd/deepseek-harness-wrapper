@@ -46,14 +46,7 @@ docker run -d --name deepseek-harness-wrapper \
 **Windows / Mac（Docker Desktop）：**
 
 ```sh
-docker run -d --name deepseek-harness-wrapper \
-  -p 8080:8080 \
-  --add-host=host.docker.internal:host-gateway \
-  -v wrapper-data:/data \
-  -e WRAPPER_TARGET=http://host.docker.internal:3080 \
-  -e WRAPPER_BOOTSTRAP_USER=admin \
-  -e WRAPPER_BOOTSTRAP_PASSWORD=你的强密码 \
-  gzpbbdbbd/deepseek-harness-wrapper:latest
+docker run -d --name deepseek-harness-wrapper -p 8080:8080 --add-host=host.docker.internal:host-gateway -v wrapper-data:/data -e WRAPPER_TARGET=http://host.docker.internal:3080 -e WRAPPER_BOOTSTRAP_USER=admin -e WRAPPER_BOOTSTRAP_PASSWORD=你的强密码 gzpbbdbbd/deepseek-harness-wrapper:latest
 ```
 
 启动后访问 `http://<服务器地址>:8080`，用 `WRAPPER_BOOTSTRAP_USER`（默认 `admin`）和 `WRAPPER_BOOTSTRAP_PASSWORD` 设置的账号密码登录。
