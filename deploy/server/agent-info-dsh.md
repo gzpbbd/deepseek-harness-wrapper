@@ -5,40 +5,59 @@
 ## 架构
 
 ```
-浏览器/手机 ──> dsh-wrapper(:8011，登录认证+转发+polyfill) ──> dsh(:3080)
+浏览器/手机 ──> dsh-wrapper（Docker 容器，:8012 公网，--network host）──> dsh（127.0.0.1:3080）
 ```
 
-- dsh：DeepSeek Harness Web（经 `npx @deepseek-ai/dsh web` 安装，版本 0.1.0-rc.6）
-- dsh-wrapper：独立认证网关（deepseek-harness-wrapper 项目），提供账号登录、HTTP/WebSocket 转发、旧浏览器 API polyfill（randomUUID / AbortSignal.timeout）
-- 移动端适配由 dsh 内已安装的社区插件负责（@linxin666/dsh-remote-web-ui、dsh-web-ui-all 等，见 dsh 前端 `__DSH_BOOT__`），网关只注入旧浏览器 API polyfill，不做样式干预
+- dsh：DeepSeek Harness Web（systemd 服务 `dsh-web`，监听 127.0.0.1:3080）
+- dsh-wrapper：登录认证网关，跑在 **Docker 容器**（`deepseek-harness-wrapper`，镜像 `gzpbbdbbd/deepseek-harness-wrapper:latest`），`--network host` 共享宿主网络
+- 网关提供：账号登录、HTTP/WebSocket 转发、旧浏览器 API polyfill；移动端适配由 dsh 内社区插件负责
 
 ## 端口与访问
 
-| 服务 | 端口 | 绑定 | 说明 |
-|---|---|---|---|
-| dsh-web | 3080 | 127.0.0.1 | 仅本机监听，不直接暴露公网 |
-| dsh-wrapper | 8011 | 0.0.0.0 | 公网入口 `http://124.221.91.25:8011`，需登录 |
+| 服务 | 端口 | 说明 |
+|---|---|---|
+| dsh-web | 3080（127.0.0.1） | 仅本机，不直接暴露公网 |
+| dsh-wrapper（容器） | 8012（0.0.0.0） | 公网入口 `http://124.221.91.25:8012`，需登录 |
 
-登录账号：admin（密码不写入本文档；改密需删除 `~/dsh-wrapper/data/users.json` 后重启服务重新 bootstrap）
+登录账号：admin（密码不写入本文档；改密码 = 用 `WRAPPER_BOOTSTRAP_PASSWORD` 重建容器，或删除 docker 卷后重建）
 
-## 目录
+## 服务管理
 
-- dsh 数据：`~/.dsh`（profile 在 `~/.dsh/profiles/web`）
-- dsh 安装（npx 缓存）：`~/.npm/_npx/1e7f6d9597241db0/node_modules/@deepseek-ai/dsh`
-- 网关：`~/dsh-wrapper`（`server/dist` 编译产物、`server/static-dist` 登录页、`data/` 用户与会话数据）
-- 网关日志：`~/dsh-wrapper/wrapper.log`（systemd 下用 journalctl）
-
-## 服务管理（systemd，开机自启）
+### dsh（systemd）
 
 ```bash
-sudo systemctl status dsh-web dsh-wrapper
-sudo systemctl restart dsh-web dsh-wrapper
-sudo journalctl -u dsh-web -f        # dsh 实时日志
-sudo journalctl -u dsh-wrapper -f    # 网关实时日志
+sudo systemctl status dsh-web
+sudo systemctl restart dsh-web
+sudo journalctl -u dsh-web -f
 ```
 
-## 常见操作
+### dsh-wrapper（Docker 容器，开机自启 restart=always）
 
-- 手动前台启动 dsh：`npx @deepseek-ai/dsh web`（需 PATH 含 `~/node/bin`）
-- 网关配置（端口/上游/账号）见 `/etc/systemd/system/dsh-wrapper.service`
-- 网关运行依赖 Node（`~/node/bin/node`，v22.23.2）
+```bash
+sudo docker ps                              # 查看状态
+sudo docker logs -f deepseek-harness-wrapper  # 网关日志
+sudo docker restart deepseek-harness-wrapper # 重启
+# 更新镜像后重建：
+sudo docker rm -f deepseek-harness-wrapper
+sudo docker pull gzpbbdbbd/deepseek-harness-wrapper:latest
+sudo docker run -d --name deepseek-harness-wrapper \
+  --network host -v wrapper-data:/data \
+  -e WRAPPER_PORT=8012 \
+  -e WRAPPER_TARGET=http://127.0.0.1:3080 \
+  -e WRAPPER_BOOTSTRAP_USER=admin \
+  -e 'WRAPPER_BOOTSTRAP_PASSWORD=设置密码' \
+  gzpbbdbbd/deepseek-harness-wrapper:latest
+sudo docker update --restart always deepseek-harness-wrapper
+```
+
+> 注意：docker 命令需要 root（ubuntu 用户无 docker 权限，用 `sudo docker`）。`WRAPPER_BOOTSTRAP_PASSWORD` 含特殊字符时用单引号包裹。
+
+## 数据
+
+- dsh 数据：`~/.dsh`（profile、会话、API key 配置）
+- 网关账号/会话：docker 卷 `wrapper-data`（容器内 `/data`），删除卷会丢失所有登录账号
+
+## 相关
+
+- 源码部署的 `~/dsh-wrapper` 目录已删除（2026-08-16 迁移到 Docker 容器）
+- 网关环境变量与配置见项目 README / `deploy/server/dsh-wrapper.service`（模板）
