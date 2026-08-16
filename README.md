@@ -2,9 +2,9 @@
 
 中文 | [English](README.en.md)
 
-> DeepSeek Harness 部署到云服务器时有两个麻烦：没有登录校验，任何能上网的人都能直接使用；又只接受本机（`127.0.0.1`）访问，手机和远程电脑根本连不上。
+> DeepSeek Harness 在部署到云服务器时面临两个问题：一是缺少登录校验，任何可访问网络的用户都能直接使用；二是服务仅监听本机回环地址（`127.0.0.1`），手机及远程设备无法访问。
 
-deepseek-harness-wrapper 是一个**登录认证网关**，部署在 DeepSeek Harness 前面：对外提供访问，未登录一律拒绝，登录后把请求原样转发给 DeepSeek Harness。用它之后，DeepSeek Harness 可以安全地部署到公网云服务器，个人手机或电脑登录后即可访问。不修改 DeepSeek Harness 任何源码。
+deepseek-harness-wrapper 是一款部署于 DeepSeek Harness 之前的**登录认证网关**：对外提供访问入口，未通过认证的请求一律拒绝，认证通过后将请求原样转发至 DeepSeek Harness。借助该网关，DeepSeek Harness 可安全部署于公网云服务器，供个人手机或电脑登录后访问。本项目不修改 DeepSeek Harness 的任何源码。
 
 ```
 手机/浏览器 ──> deepseek-harness-wrapper ──> DeepSeek Harness（127.0.0.1:3080）
