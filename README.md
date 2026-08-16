@@ -32,16 +32,16 @@ npx @deepseek-ai/dsh web
 
 ```sh
 docker run -d --name deepseek-harness-wrapper \
-  -p 8080:8080 \
-  --add-host=host.docker.internal:host-gateway \
+  --network host \
   -v wrapper-data:/data \
-  -e WRAPPER_TARGET=http://host.docker.internal:3080 \
+  -e WRAPPER_PORT=8080 \
+  -e WRAPPER_TARGET=http://127.0.0.1:3080 \
   -e WRAPPER_BOOTSTRAP_USER=admin \
   -e WRAPPER_BOOTSTRAP_PASSWORD=你的强密码 \
   gzpbbdbbd/deepseek-harness-wrapper:latest
 ```
 
-`host.docker.internal` 是容器访问宿主机上 DeepSeek Harness 的地址，`--add-host=host.docker.internal:host-gateway` 让容器能解析它（Linux 服务器必需，照抄即可）。启动后访问 `http://<服务器地址>:8080`，用上面 `docker run` 命令里 `WRAPPER_BOOTSTRAP_USER`（默认 `admin`）和 `WRAPPER_BOOTSTRAP_PASSWORD` 设置的账号密码登录。
+`--network host` 让容器与服务器共享网络，直接访问 `127.0.0.1:3080` 的 DeepSeek Harness（Linux 服务器推荐；host 模式下端口由 `WRAPPER_PORT` 决定，无需 `-p`）。Windows/Mac 的 Docker Desktop 请改用 `--add-host=host.docker.internal:host-gateway` 并把 `WRAPPER_TARGET` 换成 `http://host.docker.internal:3080`。启动后访问 `http://<服务器地址>:<WRAPPER_PORT>`，用上面 `docker run` 命令里 `WRAPPER_BOOTSTRAP_USER`（默认 `admin`）和 `WRAPPER_BOOTSTRAP_PASSWORD` 设置的账号密码登录。
 
 ### 方案二：从源码安装
 

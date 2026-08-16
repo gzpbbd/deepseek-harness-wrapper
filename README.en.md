@@ -32,16 +32,16 @@ npx @deepseek-ai/dsh web
 
 ```sh
 docker run -d --name deepseek-harness-wrapper \
-  -p 8080:8080 \
-  --add-host=host.docker.internal:host-gateway \
+  --network host \
   -v wrapper-data:/data \
-  -e WRAPPER_TARGET=http://host.docker.internal:3080 \
+  -e WRAPPER_PORT=8080 \
+  -e WRAPPER_TARGET=http://127.0.0.1:3080 \
   -e WRAPPER_BOOTSTRAP_USER=admin \
   -e WRAPPER_BOOTSTRAP_PASSWORD=your-strong-password \
   gzpbbdbbd/deepseek-harness-wrapper:latest
 ```
 
-`host.docker.internal` is how the container reaches DeepSeek Harness on the host; `--add-host=host.docker.internal:host-gateway` makes it resolvable (required on Linux servers — copy as-is). Then open `http://<server-address>:8080` and log in with the account set by `WRAPPER_BOOTSTRAP_USER` (default `admin`) and `WRAPPER_BOOTSTRAP_PASSWORD` in the `docker run` command above.
+`--network host` shares the server's network with the container, so `127.0.0.1:3080` reaches DeepSeek Harness directly (recommended on Linux servers; with host networking the port is set by `WRAPPER_PORT`, no `-p` needed). On Windows/Mac Docker Desktop, use `--add-host=host.docker.internal:host-gateway` and set `WRAPPER_TARGET` to `http://host.docker.internal:3080` instead. Then open `http://<server-address>:<WRAPPER_PORT>` and log in with the account set by `WRAPPER_BOOTSTRAP_USER` (default `admin`) and `WRAPPER_BOOTSTRAP_PASSWORD` in the `docker run` command above.
 
 ### Option 2: From source
 
