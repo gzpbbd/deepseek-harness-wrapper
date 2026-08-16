@@ -19,9 +19,14 @@
 
 ## 安装步骤
 
-### 前置 1：安装 Node.js 22+
+两种方式任选其一。无论哪种，**都需要先把 DeepSeek Harness 装好并保持运行**（见下方前置）。
 
-DeepSeek Harness 和本网关都需要 Node.js 22 或更高版本。以 Ubuntu 服务器为例（其它系统参考 [Node.js 官网](https://nodejs.org)）：
+- **方案一：Docker 一条命令**（推荐）——网关跑在容器里，DeepSeek Harness 跑在宿主机；
+- **方案二：手动安装**——适合想改代码、自己维护的场景。
+
+### 前置：安装 Node.js 22+ 与 DeepSeek Harness
+
+**① 安装 Node.js 22+**（DeepSeek Harness 需要。以 Ubuntu 为例，其它系统参考 [Node.js 官网](https://nodejs.org)）：
 
 ```sh
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
@@ -30,17 +35,41 @@ nvm install 22
 node -v   # 应显示 v22.x.x
 ```
 
-### 前置 2：安装并启动 DeepSeek Harness
+**② 安装并启动 DeepSeek Harness**：
 
 ```sh
 npx @deepseek-ai/dsh web
 ```
 
-首次运行会自动下载并启动，启动后访问 `http://127.0.0.1:3080` 能看到页面即可。API Key 等配置请参考 [DeepSeek Harness 官方文档](https://github.com/deepseek-ai/deepseek-harness)。
+首次运行会自动下载并启动，访问 `http://127.0.0.1:3080` 能看到页面即可。API Key 等配置请参考 [DeepSeek Harness 官方文档](https://github.com/deepseek-ai/deepseek-harness)。
 
 > DeepSeek Harness 必须保持运行——本网关只负责转发和登录，实际功能都由它处理。
 
-### 安装本项目
+### 方案一：Docker 一条命令（推荐）
+
+把下面的 `sk-你的Key`、`你的强密码` 换成真实的：
+
+```sh
+docker run -d --name dsh-wrapper \
+  -p 8080:8080 \
+  -v wrapper-data:/data \
+  -e WRAPPER_PORT=8080 \
+  -e WRAPPER_TARGET=http://host.docker.internal:3080 \
+  -e WRAPPER_BOOTSTRAP_USER=admin \
+  -e WRAPPER_BOOTSTRAP_PASSWORD=你的强密码 \
+  gzpbbd/deepseek-harness-wrapper:latest
+```
+
+说明：
+
+- `host.docker.internal` 是 Docker 提供的"宿主机"地址（容器访问宿主机上 3080 端口的 DeepSeek Harness）；
+- 如果你的 Docker 在 **Linux 且用了 `--network host`**，`WRAPPER_TARGET` 直接用 `http://127.0.0.1:3080`（容器与宿主机共享网络）；
+- 登录账号由 `WRAPPER_BOOTSTRAP_USER/PASSWORD` 在首次启动自动创建；
+- 容器内的 DeepSeek Harness 访问不受影响——它在宿主机跑，能直接操作宿主机文件系统。
+
+然后浏览器打开 `http://<服务器地址>:8080` 登录使用。
+
+### 方案二：手动安装
 
 ```sh
 # 1. 获取代码
@@ -53,6 +82,8 @@ pnpm install
 # 3. 构建（编译网关 + 构建登录页）
 pnpm run build
 ```
+
+继续按下面的"使用方法"配置并启动。
 
 ## 使用方法
 
