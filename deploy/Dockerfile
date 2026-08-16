@@ -6,7 +6,7 @@
 # and lets the Harness operate on the host filesystem directly.
 #
 # One-command usage (Docker Desktop / Mac / Windows / Linux):
-#   docker run -d --name dsh-wrapper \
+#   docker run -d --name deepseek-harness-wrapper \
 #     -p 8080:8080 \
 #     -v wrapper-data:/data \
 #     -e WRAPPER_PORT=8080 \

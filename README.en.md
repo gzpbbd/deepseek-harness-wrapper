@@ -31,7 +31,7 @@ npx @deepseek-ai/dsh web
 ### Option 1: Docker (recommended)
 
 ```sh
-docker run -d --name dsh-wrapper \
+docker run -d --name deepseek-harness-wrapper \
   -p 8080:8080 \
   --add-host=host.docker.internal:host-gateway \
   -v wrapper-data:/data \
